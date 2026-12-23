@@ -1,0 +1,358 @@
+/* ==========================================================================
+   GAMEPLAY SCREEN, RESPONSIVE CANVAS, HUD & MOBILE CONTROLS
+   ========================================================================== */
+.game-screen {
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: radial-gradient(circle at top, #175bc9 0%, #0b265c 68%, #061533 100%);
+}
+
+.game-stage-shell {
+  width: 100%;
+  max-width: 1000px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ---- GAME HUD (Dedicated bar above canvas — never blocks obstacles!) ---- */
+.game-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(8, 24, 58, 0.88);
+  border: 3px solid var(--xmas-gold);
+  border-radius: 14px;
+  padding: 9px 12px;
+  box-shadow: 0 6px 0 rgba(7, 16, 38, 0.7);
+}
+
+.hud-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 78px;
+  padding: 5px 10px;
+  background: rgba(20, 56, 122, 0.78);
+  border: 2px solid rgba(116, 192, 252, 0.45);
+  border-radius: 10px;
+}
+
+.hud-score {
+  border-color: var(--xmas-gold);
+}
+
+.hud-gifts {
+  border-color: #ff6b78;
+}
+
+.hud-elves {
+  border-color: #69db7c;
+}
+
+.hud-label {
+  font-family: var(--font-pixel);
+  font-size: 0.48rem;
+  color: #a8d4ff;
+  letter-spacing: 0.04em;
+}
+
+.hud-val {
+  margin-top: 3px;
+  font-family: var(--font-pixel);
+  font-size: 0.76rem;
+  color: #ffffff;
+}
+
+.hud-score .hud-val {
+  color: var(--xmas-gold);
+}
+
+.hud-elves .hud-val {
+  color: #8ce99a;
+}
+
+.hud-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-icon-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  border: 3px solid var(--xmas-ink);
+  background: #1b65d4;
+  color: #ffffff;
+  font-size: 1.1rem;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--xmas-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+}
+
+.hud-pause-btn {
+  background: #ff3b5c;
+}
+
+.hud-icon-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--xmas-ink);
+}
+
+/* ---- ELF 5-SECOND SLOWDOWN POWER-UP BANNER ---- */
+.elf-powerup-banner {
+  width: 100%;
+  background: linear-gradient(90deg, rgba(22, 117, 65, 0.92), rgba(20, 122, 140, 0.92));
+  border: 2px solid #8ce99a;
+  border-radius: 10px;
+  padding: 7px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.elf-powerup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-pixel);
+  font-size: 0.6rem;
+  color: #fff3bf;
+}
+
+.elf-progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(8, 24, 58, 0.65);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+
+.elf-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #69db7c, #ffd43b);
+  transition: width 0.06s linear;
+}
+
+/* ---- RESPONSIVE PIXEL-ART CANVAS FRAME ---- */
+.canvas-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 960 / 450;
+  border: 4px solid #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #10499e;
+  box-shadow:
+    0 12px 34px rgba(0, 0, 0, 0.45),
+    0 0 0 4px var(--xmas-ink);
+}
+
+.game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: pointer;
+}
+
+/* ---- CONTROLS BAR BELOW CANVAS (Desktop Hints + Touch Buttons) ---- */
+.controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.desktop-hints {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+  color: #cfe4ff;
+}
+
+.speed-badge {
+  font-family: var(--font-pixel);
+  font-size: 0.58rem;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(11, 36, 82, 0.85);
+  border: 2px solid #74c0fc;
+  color: var(--xmas-gold);
+}
+
+.touch-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.touch-btn {
+  font-family: var(--font-pixel);
+  font-size: 0.72rem;
+  padding: 13px 22px;
+  border-radius: 12px;
+  border: 3px solid var(--xmas-ink);
+  color: #ffffff;
+  cursor: pointer;
+  box-shadow: 0 5px 0 var(--xmas-ink);
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.touch-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--xmas-ink);
+}
+
+.touch-jump {
+  background: linear-gradient(180deg, #ff4b6b 0%, #d92241 100%);
+  min-width: 136px;
+}
+
+.touch-duck {
+  background: linear-gradient(180deg, #339af0 0%, #1964d6 100%);
+}
+
+/* ---- PAUSE & GAME OVER DETAILS ---- */
+.pause-audio-box {
+  background: rgba(7, 22, 52, 0.7);
+  border: 2px solid rgba(116, 192, 252, 0.35);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gameover-title {
+  color: #ff5c77;
+  font-size: 1.4rem;
+}
+
+.new-best-ribbon {
+  display: inline-block;
+  margin-bottom: 12px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--xmas-gold);
+  color: var(--xmas-ink);
+  font-family: var(--font-pixel);
+  font-size: 0.62rem;
+  box-shadow: 0 3px 0 var(--xmas-gold-dark);
+}
+
+.gameover-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 8px;
+}
+
+.stat-box {
+  background: rgba(7, 22, 52, 0.78);
+  border: 2px solid rgba(116, 192, 252, 0.35);
+  border-radius: 10px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.stat-primary {
+  border-color: #ff5c77;
+}
+
+.stat-gold {
+  border-color: var(--xmas-gold);
+}
+
+.stat-wide {
+  grid-column: span 2;
+  border-color: #69db7c;
+}
+
+.stat-label {
+  font-family: var(--font-pixel);
+  font-size: 0.5rem;
+  color: #a8d4ff;
+}
+
+.stat-value {
+  font-family: var(--font-pixel);
+  font-size: 0.96rem;
+  color: #ffffff;
+}
+
+.stat-gold .stat-value {
+  color: var(--xmas-gold);
+}
+
+/* ---- MOBILE RESPONSIVE TWEAKS ---- */
+@media (max-width: 720px) {
+  .game-screen {
+    padding: 8px;
+  }
+
+  .game-hud {
+    padding: 7px 8px;
+  }
+
+  .hud-chip {
+    min-width: 58px;
+    padding: 4px 6px;
+  }
+
+  .hud-label {
+    font-size: 0.42rem;
+  }
+
+  .hud-val {
+    font-size: 0.64rem;
+  }
+
+  .desktop-hints {
+    display: none;
+  }
+
+  .touch-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .touch-btn {
+    flex: 1;
+    padding: 15px 12px;
+    font-size: 0.76rem;
+  }
+
+  .modal-card {
+    padding: 16px 14px;
+  }
+
+  .modal-row-actions {
+    grid-template-columns: 1fr;
+  }
+}

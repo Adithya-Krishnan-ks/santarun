@@ -13,54 +13,61 @@ export default function MainMenu({
   onToggleSfx,
   onVolumeChange,
 }) {
+  const containerRef = useRef(null);
   const bgCanvasRef = useRef(null);
   const [showAudioPopover, setShowAudioPopover] = useState(false);
 
-  // Live animated Christmas Start Screen Canvas:
-  // Continuous falling snow, floating colourful gifts & golden sparkles,
-  // flying Santa sleigh + reindeer across the blue sky, and animated running Santa hero!
+  // Fully viewport-adaptive Start Screen Canvas (zero cropping in portrait OR landscape!):
+  // Ensures Running Santa with his gift sack is ALWAYS 100% visible, crisp, and centered on mobile!
   useEffect(() => {
+    const container = containerRef.current;
     const canvas = bgCanvasRef.current;
-    if (!canvas) return;
+    if (!container || !canvas) return;
     const ctx = canvas.getContext('2d');
     const giftSprites = getGiftSprites();
-
-    const W = 960;
-    const H = 540;
-    canvas.width = W;
-    canvas.height = H;
 
     const reducedMotion =
       window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Continuous falling snow particles across entire start screen
+    let W = 960;
+    let H = 540;
+
+    // Continuous falling snow particles normalized in [0..1] space so resize/rotate stays seamless
     const snowflakes = Array.from({ length: 110 }, (_, i) => {
       const layer = (i % 10) / 10;
       return {
-        x: Math.random() * W,
-        y: Math.random() * H,
-        r: layer < 0.45 ? 2.5 : layer < 0.8 ? 4 : 6,
-        vy: (28 + layer * 56) * (reducedMotion ? 0.5 : 1),
-        vx: -14 - layer * 22,
+        nx: Math.random(),
+        ny: Math.random(),
+        r: layer < 0.45 ? 2 : layer < 0.8 ? 3.5 : 5.5,
+        vy: (0.06 + layer * 0.11) * (reducedMotion ? 0.5 : 1),
+        vx: -0.015 - layer * 0.025,
         phase: Math.random() * Math.PI * 2,
         alpha: 0.55 + layer * 0.45,
       };
     });
 
-    // Subtle decorative golden coins / festive orbs echoing the reference layout
-    const coins = [
-      { x: 240, y: 382, r: 14, phase: 0.2 },
-      { x: 288, y: 315, r: 15, phase: 1.4 },
-      { x: 350, y: 358, r: 14, phase: 2.5 },
-    ];
+    const syncCanvasSize = () => {
+      const rect = container.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const aspect = rect.width / rect.height;
 
-    // Colourful pixel gift boxes along the snowy hill
-    const hillGifts = [
-      { x: 235, y: 424, spriteIdx: 0, phase: 0.4 }, // red
-      { x: 355, y: 414, spriteIdx: 4, phase: 1.8 }, // green
-      { x: 495, y: 414, spriteIdx: 2, phase: 3.0 }, // yellow
-    ];
+      if (aspect < 1) {
+        // Mobile Portrait: logical width ~420 so pixel art is crisp and fills 100% of phone height!
+        W = 420;
+        H = Math.round(Math.max(540, Math.min(920, W / aspect)));
+      } else {
+        // Landscape / Desktop: logical height 540, width matches viewport aspect cleanly
+        H = 540;
+        W = Math.round(Math.max(600, Math.min(1120, H * aspect)));
+      }
+      canvas.width = W;
+      canvas.height = H;
+    };
+
+    syncCanvasSize();
+    const ro = new ResizeObserver(syncCanvasSize);
+    ro.observe(container);
 
     let rafId = null;
     let lastTs = performance.now();
@@ -79,9 +86,10 @@ export default function MainMenu({
         santaFrame = (santaFrame + 1) % 4;
       }
 
+      const isPortrait = H > W;
       ctx.imageSmoothingEnabled = false;
 
-      // 1. Vibrant festive blue sky (faithful to user's attached start screen!)
+      // 1. Vibrant festive blue winter sky
       const sky = ctx.createLinearGradient(0, 0, 0, H);
       sky.addColorStop(0, '#1462db');
       sky.addColorStop(0.58, '#1d74eb');
@@ -90,21 +98,23 @@ export default function MainMenu({
       ctx.fillRect(0, 0, W, H);
 
       // Soft twinkling sky stars
-      for (let i = 0; i < 24; i++) {
-        const sx = (i * 89 + 40) % W;
-        const sy = 22 + ((i * 47) % 190);
+      for (let i = 0; i < 26; i++) {
+        const sx = Math.round(((i * 0.137 + 0.04) % 1) * W);
+        const sy = Math.round((0.04 + ((i * 0.089) % 0.36)) * H);
         const a = 0.28 + 0.45 * Math.sin(time * 2.2 + i);
         ctx.fillStyle = `rgba(255, 249, 219, ${a.toFixed(2)})`;
         ctx.fillRect(sx, sy, i % 4 === 0 ? 4 : 2, i % 4 === 0 ? 4 : 2);
       }
 
-      // Subtle layered pixel pine silhouettes near horizon
+      // Subtle layered pixel pine silhouettes near snow hill
+      const snowEdgeY = isPortrait ? H * 0.72 : H - 72;
+      const snowPeakY = isPortrait ? H * 0.64 : H - 146;
       ctx.fillStyle = 'rgba(13, 66, 150, 0.32)';
-      for (let px = 20; px < W; px += 46) {
-        const th = 42 + ((px * 13) % 34);
-        const by = H - 80;
+      for (let px = 16; px < W; px += 44) {
+        const th = 38 + ((px * 13) % 32);
+        const by = snowEdgeY - 6;
         for (let r = 0; r < th; r += 6) {
-          const tw = Math.max(6, Math.round((1 - r / th) * 34));
+          const tw = Math.max(6, Math.round((1 - r / th) * 32));
           ctx.fillRect(px - Math.floor(tw / 2), by - r, tw, 6);
         }
       }
@@ -113,97 +123,128 @@ export default function MainMenu({
       for (let i = 0; i < snowflakes.length; i++) {
         const s = snowflakes[i];
         s.phase += dt * 1.9;
-        s.y += s.vy * dt;
-        s.x += (s.vx + Math.sin(s.phase) * 14) * dt;
-        if (s.y > H + 10) {
-          s.y = -10;
-          s.x = Math.random() * (W + 80);
+        s.ny += s.vy * dt;
+        s.nx += (s.vx + Math.sin(s.phase) * 0.015) * dt;
+        if (s.ny > 1.02) {
+          s.ny = -0.02;
+          s.nx = Math.random();
         }
-        if (s.x < -12) {
-          s.x = W + 10;
-          s.y = Math.random() * H;
+        if (s.nx < -0.02) {
+          s.nx = 1.02;
+          s.ny = Math.random();
         }
-        if (s.r <= 4) {
+        if (s.r <= 3.5) {
           ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha.toFixed(2)})`;
           ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.arc(s.nx * W, s.ny * H, s.r, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      // 4. Floating golden coins / sparkles (matching attached layout)
+      // 3. Floating golden coins / festive orbs
+      const coins = isPortrait
+        ? [
+            { x: W * 0.16, y: snowPeakY - 120, r: 10, phase: 0.2 },
+            { x: W * 0.84, y: snowPeakY - 108, r: 11, phase: 1.5 },
+            { x: W * 0.22, y: snowPeakY - 62, r: 9, phase: 2.6 },
+          ]
+        : [
+            { x: W * 0.24, y: H * 0.7, r: 14, phase: 0.2 },
+            { x: W * 0.3, y: H * 0.58, r: 15, phase: 1.4 },
+            { x: W * 0.37, y: H * 0.66, r: 14, phase: 2.5 },
+          ];
+
       for (const c of coins) {
-        const cy = c.y + Math.sin(time * 2.8 + c.phase) * 6;
+        const cy = c.y + Math.sin(time * 2.8 + c.phase) * 5;
         ctx.fillStyle = 'rgba(255, 212, 59, 0.25)';
         ctx.beginPath();
-        ctx.arc(c.x, cy, c.r + 5, 0, Math.PI * 2);
+        ctx.arc(c.x, cy, c.r + 4, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#ffd43b';
         ctx.beginPath();
         ctx.arc(c.x, cy, c.r, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = '#fff3bf';
-        ctx.fillRect(Math.round(c.x - 5), Math.round(cy - 6), 5, 5);
+        ctx.fillRect(Math.round(c.x - 4), Math.round(cy - 5), 4, 4);
       }
 
-      // 5. Sweeping curved snowy ground hill at bottom (just like reference image!)
+      // 4. Sweeping curved snowy ground hill at bottom
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.moveTo(0, H);
-      ctx.lineTo(0, H - 72);
-      ctx.quadraticCurveTo(W * 0.5, H - 146, W, H - 72);
+      ctx.lineTo(0, snowEdgeY);
+      ctx.quadraticCurveTo(W * 0.5, snowPeakY, W, snowEdgeY);
       ctx.lineTo(W, H);
       ctx.closePath();
       ctx.fill();
 
-      // Subtle icy blue ridge highlight along snow curve
       ctx.strokeStyle = '#d4ecff';
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.moveTo(0, H - 70);
-      ctx.quadraticCurveTo(W * 0.5, H - 144, W, H - 70);
+      ctx.moveTo(0, snowEdgeY + 2);
+      ctx.quadraticCurveTo(W * 0.5, snowPeakY + 2, W, snowEdgeY + 2);
       ctx.stroke();
 
-      // 6. Colourful pixel gift boxes resting & bouncing near the snowy ridge
+      // 5. Colourful pixel gift boxes along the snow hill
+      const hillGifts = isPortrait
+        ? [
+            { x: W * 0.14, y: snowEdgeY - 34, spriteIdx: 0, phase: 0.4, w: 34, h: 29 },
+            { x: W * 0.77, y: snowEdgeY - 34, spriteIdx: 4, phase: 1.8, w: 34, h: 29 },
+            { x: W * 0.83, y: snowPeakY - 10, spriteIdx: 2, phase: 2.9, w: 28, h: 24 },
+          ]
+        : [
+            { x: W * 0.24, y: H - 116, spriteIdx: 0, phase: 0.4, w: 42, h: 36 },
+            { x: W * 0.37, y: H - 126, spriteIdx: 4, phase: 1.8, w: 42, h: 36 },
+            { x: W * 0.51, y: H - 126, spriteIdx: 2, phase: 3.0, w: 42, h: 36 },
+          ];
+
       for (const g of hillGifts) {
         const sprite = giftSprites[g.spriteIdx];
         const gy = g.y + Math.sin(time * 3.4 + g.phase) * 4;
-        ctx.drawImage(sprite, g.x, Math.round(gy), 42, 36);
+        ctx.drawImage(sprite, Math.round(g.x), Math.round(gy), g.w, g.h);
       }
 
-      // 7. Animated Hero Pixel-Art Santa running cheerfully on the right side!
-      drawRunningSantaHero(
-        ctx,
-        618,
-        242 + Math.sin(time * 6) * 2,
-        santaFrame,
-        customFaceCanvas,
-        6.2
-      );
+      // 6. Animated Running Santa Claus with Gift Sack!
+      // Portrait mobile: prominently centered right above the snowy hill so Santa is 100% visible!
+      // Desktop / Landscape: running cheerfully on the right side matching the classic layout!
+      if (isPortrait) {
+        const santaScale = 5.0;
+        const santaW = 27 * santaScale;
+        const santaH = 33 * santaScale;
+        const santaX = (W - santaW) * 0.5;
+        const santaY = snowPeakY - santaH + 26 + Math.sin(time * 6) * 2;
+        drawRunningSantaHero(ctx, santaX, santaY, santaFrame, customFaceCanvas, santaScale);
+      } else {
+        const santaScale = Math.min(6.0, Math.max(4.4, W / 165));
+        const santaW = 27 * santaScale;
+        const santaX = Math.min(W - santaW - 56, W * 0.65);
+        const santaY = H - 33 * santaScale - 96 + Math.sin(time * 6) * 2;
+        drawRunningSantaHero(ctx, santaX, santaY, santaFrame, customFaceCanvas, santaScale);
+      }
 
-      // 8. Lush festive green pine bushes framing bottom-left & bottom-right corners
+      // 7. Festive green pine bushes framing bottom-left & bottom-right corners
       const drawBush = (cx, cy, r, color) => {
         ctx.fillStyle = color;
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.fill();
       };
-      // Left corner bushes
-      drawBush(46, H - 96, 68, '#179b47');
-      drawBush(136, H - 48, 62, '#1db453');
-      drawBush(24, H - 28, 56, '#13823b');
-      // Right corner bushes
-      drawBush(W - 36, H - 112, 74, '#179b47');
-      drawBush(W - 64, H - 46, 64, '#1db453');
-      drawBush(W - 8, H - 30, 52, '#13823b');
+      const br = isPortrait ? 0.62 : 1;
+      drawBush(36 * br, H - 72 * br, 58 * br, '#179b47');
+      drawBush(106 * br, H - 36 * br, 52 * br, '#1db453');
+      drawBush(18 * br, H - 22 * br, 46 * br, '#13823b');
 
-      // 9. Foreground large falling snow particles
+      drawBush(W - 30 * br, H - 84 * br, 62 * br, '#179b47');
+      drawBush(W - 56 * br, H - 36 * br, 52 * br, '#1db453');
+      drawBush(W - 8 * br, H - 24 * br, 44 * br, '#13823b');
+
+      // 8. Foreground falling snow particles
       for (let i = 0; i < snowflakes.length; i++) {
         const s = snowflakes[i];
-        if (s.r > 4) {
+        if (s.r > 3.5) {
           ctx.fillStyle = `rgba(255, 255, 255, ${s.alpha.toFixed(2)})`;
           ctx.beginPath();
-          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.arc(s.nx * W, s.ny * H, s.r, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -212,7 +253,10 @@ export default function MainMenu({
     };
 
     rafId = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+    };
   }, [customFaceCanvas]);
 
   const soundIsOn = audioSettings.musicEnabled || audioSettings.sfxEnabled;
@@ -225,7 +269,7 @@ export default function MainMenu({
   };
 
   return (
-    <div className="start-screen">
+    <div ref={containerRef} className="start-screen">
       <canvas ref={bgCanvasRef} className="start-bg-canvas" aria-hidden="true" />
 
       <div className="start-overlay">
@@ -233,7 +277,7 @@ export default function MainMenu({
         <header className="start-topbar">
           <div className="best-score-pill" title="Your highest score saved in this browser">
             <span className="pill-star" aria-hidden="true">★</span>
-            <span>BEST SCORE: {String(bestScore).padStart(5, '0')}</span>
+            <span>BEST: {String(bestScore).padStart(5, '0')}</span>
           </div>
 
           <div className="audio-controls-wrap">

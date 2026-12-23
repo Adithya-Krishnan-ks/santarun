@@ -16,7 +16,7 @@ export class CollectibleManager {
     this.time = 0;
   }
 
-  spawnGift(obstacles) {
+  spawnGift(obstacles, viewWidth = GAME_WIDTH) {
     const paletteIdx = Math.floor(Math.random() * this.sprites.length);
     const sprite = this.sprites[paletteIdx];
     const palette = GIFT_PALETTES[paletteIdx];
@@ -33,7 +33,7 @@ export class CollectibleManager {
       baseY = GROUND_Y - sprite.height - 122; // high jump
     }
 
-    const candidateX = GAME_WIDTH + 32;
+    const candidateX = viewWidth + 32;
     const candidateRect = {
       x: candidateX,
       y: baseY,
@@ -70,11 +70,11 @@ export class CollectibleManager {
     this.spawnTimer = 1.45 + Math.random() * 1.9;
   }
 
-  update(dt, speed, obstacles) {
+  update(dt, speed, obstacles, viewWidth = GAME_WIDTH) {
     this.time += dt;
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0) {
-      this.spawnGift(obstacles);
+      this.spawnGift(obstacles, viewWidth);
     }
 
     for (let i = this.gifts.length - 1; i >= 0; i--) {

@@ -22,6 +22,11 @@ export class Player {
     this.customFaceCanvas = canvas || null;
   }
 
+  setViewportWidth(viewWidth) {
+    // Keep Santa well-positioned with generous obstacle lookahead in both portrait & landscape
+    this.x = Math.round(Math.max(44, Math.min(PLAYER_X, viewWidth * 0.13)));
+  }
+
   reset() {
     this.x = PLAYER_X;
     this.width = PLAYER_WIDTH;

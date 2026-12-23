@@ -17,7 +17,7 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  display: block;
   pointer-events: none;
   z-index: 0;
 }
@@ -634,19 +634,88 @@
   }
 
   .start-overlay {
-    padding: 14px 14px 20px;
+    padding: 12px 14px 18px;
   }
 
   .start-hero {
     align-items: center;
     text-align: center;
+    margin-top: 8px;
   }
 
   .hero-title {
     text-align: center;
+    font-size: clamp(1.35rem, 6.4vw, 2.2rem);
   }
 
   .hero-subtitle {
     text-align: center;
+    margin-top: 10px;
+    font-size: clamp(0.6rem, 2.8vw, 0.82rem);
+    line-height: 1.55;
+  }
+
+  .best-score-pill {
+    font-size: 0.58rem;
+    padding: 6px 11px;
+  }
+
+  .sound-pill {
+    font-size: 0.56rem;
+    padding: 6px 10px;
+  }
+
+  .btn-start-pill {
+    padding: 13px 38px;
+    font-size: 1.1rem;
+  }
+
+  .start-secondary-row .btn-pixel {
+    font-size: 0.6rem;
+    padding: 10px 12px;
+  }
+}
+
+/* Mobile Landscape Start Screen: compact header & bottom buttons so Santa stays fully visible */
+@media (max-height: 520px) and (orientation: landscape) {
+  .start-overlay {
+    padding: 8px 16px 10px;
+  }
+
+  .start-hero {
+    margin-top: 4px;
+    align-items: flex-start;
+    text-align: left;
+    max-width: 58%;
+  }
+
+  .hero-title {
+    text-align: left;
+    font-size: clamp(1.25rem, 3.6vw, 2.1rem);
+  }
+
+  .hero-subtitle {
+    text-align: left;
+    margin-top: 6px;
+    font-size: 0.62rem;
+    line-height: 1.45;
+  }
+
+  .start-actions {
+    flex-direction: row;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 0;
+  }
+
+  .btn-start-pill {
+    padding: 10px 28px;
+    font-size: 0.96rem;
+  }
+
+  .start-secondary-row .btn-pixel {
+    font-size: 0.58rem;
+    padding: 9px 12px;
   }
 }

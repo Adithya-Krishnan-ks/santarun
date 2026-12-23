@@ -20,20 +20,21 @@ export class ElfManager {
     this.time = 0;
   }
 
-  spawnElf(speed) {
+  spawnElf(speed, viewWidth = GAME_WIDTH) {
     const colorIdx = Math.floor(Math.random() * this.sprites.length);
     const frames = this.sprites[colorIdx];
     const width = frames[0].width;
     const height = frames[0].height;
 
-    // Calculate starting X so the falling elf descends cleanly into Santa's reachable zone!
-    const fallSpeed = 72 + Math.random() * 24;
-    const targetReachY = GROUND_Y - 120;
+    // Calculate starting X so the falling elf descends cleanly into Santa's reachable zone
+    // across both portrait and landscape viewports!
+    const fallSpeed = 76 + Math.random() * 24;
+    const targetReachY = GROUND_Y - 115;
     const timeToReach = (targetReachY + height) / fallSpeed;
-    const horizontalDriftSpeed = speed * 0.48;
+    const horizontalDriftSpeed = speed * (viewWidth < 620 ? 0.34 : 0.46);
     const startX = Math.min(
-      GAME_WIDTH - 40,
-      Math.max(420, 175 + horizontalDriftSpeed * timeToReach * 0.72)
+      viewWidth - 28,
+      Math.max(viewWidth * 0.52, 90 + horizontalDriftSpeed * timeToReach * 0.72)
     );
 
     this.elves.push({
@@ -44,7 +45,7 @@ export class ElfManager {
       vx: -horizontalDriftSpeed,
       vy: fallSpeed,
       swayPhase: Math.random() * Math.PI * 2,
-      swayAmp: 22 + Math.random() * 14,
+      swayAmp: 20 + Math.random() * 12,
       frames,
       animTimer: 0,
       animFrame: 0,
@@ -55,11 +56,11 @@ export class ElfManager {
     this.spawnTimer = 11.5 + Math.random() * 6.5;
   }
 
-  update(dt, speed) {
+  update(dt, speed, viewWidth = GAME_WIDTH) {
     this.time += dt;
     this.spawnTimer -= dt;
     if (this.spawnTimer <= 0 && this.elves.length === 0) {
-      this.spawnElf(speed);
+      this.spawnElf(speed, viewWidth);
     }
 
     for (let i = this.elves.length - 1; i >= 0; i--) {

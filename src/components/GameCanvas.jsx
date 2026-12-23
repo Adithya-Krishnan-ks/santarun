@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { GAME_WIDTH, GAME_HEIGHT } from '../game/constants';
 import { GameEngine } from '../game/engine';
 import GameHUD from './GameHUD';
 import PauseMenu from './PauseMenu';
@@ -15,6 +14,7 @@ export default function GameCanvas({
   onToggleSfx,
   onVolumeChange,
 }) {
+  const frameRef = useRef(null);
   const canvasRef = useRef(null);
   const engineRef = useRef(null);
 
@@ -32,10 +32,12 @@ export default function GameCanvas({
     slowdownProgress: 0,
   });
 
-  // Boot the GameEngine on mount and clean up thoroughly on unmount
+  // Boot the GameEngine and sync viewport resolution dynamically across desktop,
+  // laptop, tablet, mobile portrait, and mobile landscape!
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const frame = frameRef.current;
+    if (!canvas || !frame) return;
 
     const engine = new GameEngine(canvas, {
       onStateUpdate: (snapshot) => {
@@ -47,9 +49,24 @@ export default function GameCanvas({
     });
     engine.setCustomFace(customFaceCanvas);
     engineRef.current = engine;
+
+    const syncViewport = () => {
+      const rect = frame.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        engine.setViewportSize(rect.width, rect.height);
+      }
+    };
+
+    syncViewport();
     engine.start();
 
+    const ro = new ResizeObserver(syncViewport);
+    ro.observe(frame);
+    window.addEventListener('orientationchange', syncViewport);
+
     return () => {
+      ro.disconnect();
+      window.removeEventListener('orientationchange', syncViewport);
       engine.destroy();
       engineRef.current = null;
     };
@@ -87,7 +104,7 @@ export default function GameCanvas({
     engineRef.current?.restart();
   }, []);
 
-  // Desktop keyboard controls: SPACE / ArrowUp (Jump), ArrowDown (Duck), ESC (Pause/Resume)
+  // Desktop keyboard controls: SPACE / ArrowUp (Jump), ArrowDown (Duck / Fast-Drop), ESC (Pause/Resume)
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
@@ -124,7 +141,7 @@ export default function GameCanvas({
     };
   }, []);
 
-  // Tap anywhere on canvas to jump on mobile/desktop pointer
+  // Tap anywhere on canvas to jump
   const handleCanvasPointerDown = (e) => {
     if (hud.state !== 'playing') return;
     e.preventDefault();
@@ -142,14 +159,41 @@ export default function GameCanvas({
           onToggleSfx={onToggleSfx}
         />
 
-        <div className="canvas-frame">
+        <div ref={frameRef} className="canvas-frame">
           <canvas
             ref={canvasRef}
-            width={GAME_WIDTH}
-            height={GAME_HEIGHT}
             className="game-canvas"
             onPointerDown={handleCanvasPointerDown}
           />
+
+          {/* Compact floating touch controls shown ONLY in short mobile landscape viewports */}
+          <div className="landscape-touch-overlay">
+            <button
+              type="button"
+              className="touch-btn touch-duck touch-floating"
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                handleDuckStart();
+              }}
+              onPointerUp={handleDuckEnd}
+              onPointerLeave={handleDuckEnd}
+              onPointerCancel={handleDuckEnd}
+            >
+              ⬇ DUCK
+            </button>
+            <button
+              type="button"
+              className="touch-btn touch-jump touch-floating"
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                handleJump();
+              }}
+            >
+              ⬆ JUMP
+            </button>
+          </div>
         </div>
 
         {hud.state === 'paused' && (
@@ -173,14 +217,14 @@ export default function GameCanvas({
           />
         )}
 
-        {/* Dedicated Controls Bar below canvas (never overlaps gameplay!) */}
+        {/* Controls Bar below canvas (Desktop hints & Portrait mobile touch buttons) */}
         <div className="controls-bar">
           <div className="desktop-hints">
             <span>
               <kbd>SPACE</kbd> / <kbd>↑</kbd> Jump
             </span>
             <span>
-              <kbd>↓</kbd> Duck
+              <kbd>↓</kbd> Duck / Fast-Drop
             </span>
             <span>
               <kbd>ESC</kbd> Pause

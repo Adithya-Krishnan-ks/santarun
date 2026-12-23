@@ -190,22 +190,24 @@ export class ParticleSystem {
     }
   }
 
-  update(dt, worldSpeed = 240) {
+  update(dt, worldSpeed = 240, viewWidth = GAME_WIDTH, topExtra = 0, bottomExtra = 0) {
     const snowScale = this.reducedMotion ? 0.5 : 1;
-    // Update continuous snowfall
+    const minY = -topExtra - 12;
+    const maxY = GAME_HEIGHT + bottomExtra + 10;
+    // Update continuous snowfall across full dynamic portrait/landscape canvas!
     for (let i = 0; i < this.snowflakes.length; i++) {
       const s = this.snowflakes[i];
       s.wobblePhase += dt * s.wobbleSpeed;
       s.y += s.vy * dt;
       s.x += (s.vx - worldSpeed * 0.14 * snowScale + Math.sin(s.wobblePhase) * 18) * dt;
 
-      if (s.y > GAME_HEIGHT + 8) {
-        s.y = -8;
-        s.x = Math.random() * (GAME_WIDTH + 120);
+      if (s.y > maxY) {
+        s.y = minY;
+        s.x = Math.random() * (viewWidth + 100);
       }
       if (s.x < -12) {
-        s.x = GAME_WIDTH + 8;
-        s.y = Math.random() * GAME_HEIGHT;
+        s.x = viewWidth + 8;
+        s.y = minY + Math.random() * (maxY - minY);
       }
     }
 

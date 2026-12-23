@@ -15,6 +15,10 @@ export class GameEngine {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d');
     this.callbacks = callbacks;
+    this.viewWidth = canvas.width || GAME_WIDTH;
+    this.viewHeight = canvas.height || GAME_HEIGHT;
+    this.topExtra = 0;
+    this.bottomExtra = 0;
 
     this.reducedMotion =
       typeof window !== 'undefined' &&
@@ -49,6 +53,55 @@ export class GameEngine {
     this.player.setCustomFace(faceCanvas);
   }
 
+  /**
+   * Dynamically adapts the canvas logical viewport to match the exact aspect ratio
+   * of desktop, laptop, tablet, mobile portrait, or mobile landscape with ZERO stretching!
+   */
+  setViewportSize(cssWidth, cssHeight) {
+    if (!cssWidth || !cssHeight) return;
+    const aspect = cssWidth / cssHeight;
+
+    let logicalW;
+    let logicalH;
+
+    if (aspect < 1.05) {
+      // Portrait / square phone: keep ~430 logical width so Santa & trees are LARGE and easy to see,
+      // and expand logical height naturally to match the tall phone screen with zero distortion!
+      logicalW = 430;
+      logicalH = Math.round(Math.max(GAME_HEIGHT, Math.min(860, logicalW / aspect)));
+    } else {
+      // Landscape phone / tablet / desktop: keep logical height crisp at GAME_HEIGHT (450)
+      // and expand logical width smoothly up to 960!
+      logicalH = GAME_HEIGHT;
+      logicalW = Math.round(Math.max(460, Math.min(GAME_WIDTH, logicalH * aspect)));
+    }
+
+    const extraH = Math.max(0, logicalH - GAME_HEIGHT);
+    // Put ~76% of extra vertical space into starry snowy sky and ~24% into crisp snow ground
+    const topExtra = Math.round(extraH * 0.76);
+    const bottomExtra = extraH - topExtra;
+
+    const sizeChanged =
+      logicalW !== this.viewWidth ||
+      logicalH !== this.viewHeight ||
+      this.canvas.width !== logicalW ||
+      this.canvas.height !== logicalH;
+
+    this.viewWidth = logicalW;
+    this.viewHeight = logicalH;
+    this.topExtra = topExtra;
+    this.bottomExtra = bottomExtra;
+    this.player.setViewportWidth(logicalW);
+
+    if (sizeChanged) {
+      this.canvas.width = logicalW;
+      this.canvas.height = logicalH;
+      if (this.state === 'paused' || this.state === 'gameover') {
+        this.render();
+      }
+    }
+  }
+
   start() {
     this.resetGame();
     this.state = 'playing';
@@ -63,6 +116,7 @@ export class GameEngine {
   resetGame() {
     this.background.reset();
     this.player.reset();
+    this.player.setViewportWidth(this.viewWidth);
     this.obstacles.reset();
     this.collectibles.reset();
     this.elves.reset();
@@ -185,10 +239,10 @@ export class GameEngine {
       this.particles.emitSleighSnowSpray(this.player.x + 12, GROUND_Y - 2, speed);
     }
 
-    this.obstacles.update(dt, speed, this.difficulty.level);
-    this.collectibles.update(dt, speed, this.obstacles.obstacles);
-    this.elves.update(dt, speed);
-    this.particles.update(dt, speed);
+    this.obstacles.update(dt, speed, this.difficulty.level, this.viewWidth);
+    this.collectibles.update(dt, speed, this.obstacles.obstacles, this.viewWidth);
+    this.elves.update(dt, speed, this.viewWidth);
+    this.particles.update(dt, speed, this.viewWidth, this.topExtra, this.bottomExtra);
     this.scoring.update(dt, speedMult);
 
     if (this.levelBannerTimer > 0) {
@@ -250,7 +304,7 @@ export class GameEngine {
     if (this.shakeTimer > 0) {
       this.shakeTimer = Math.max(0, this.shakeTimer - dt);
     }
-    this.particles.update(dt, 0);
+    this.particles.update(dt, 0, this.viewWidth, this.topExtra, this.bottomExtra);
   }
 
   handleCrash() {
@@ -304,20 +358,31 @@ export class GameEngine {
       ctx.translate(sx, sy);
     }
 
+    // Translate world vertically so GROUND_Y = 382 aligns cleanly with tall portrait screens!
+    if (this.topExtra > 0) {
+      ctx.translate(0, this.topExtra);
+    }
+
     // 1. Sky + Parallax forest + snowy ground
-    this.background.render(ctx, this.difficulty.slowdownActive);
+    this.background.render(
+      ctx,
+      this.difficulty.slowdownActive,
+      this.viewWidth,
+      this.topExtra,
+      this.bottomExtra
+    );
 
     // 2. Background layer snowfall
     this.particles.renderSnow(ctx, 'back');
 
-    // 3. Obstacles (pine trees)
+    // 3. Obstacles (pine trees & duckable snowballs)
     this.obstacles.render(ctx);
 
     // 4. Collectibles (gifts + falling elves)
     this.collectibles.render(ctx);
     this.elves.render(ctx);
 
-    // 5. Player (Santa + sleigh + 2 animated reindeer + optional custom face)
+    // 5. Player (running Santa + gift sack + optional custom face)
     this.player.render(ctx);
 
     // 6. Sparkles, popups & foreground snowfall
@@ -332,9 +397,9 @@ export class GameEngine {
       ctx.font = 'bold 20px "Press Start 2P", monospace';
       ctx.textAlign = 'center';
       ctx.fillStyle = '#1a1c2c';
-      ctx.fillText(this.levelBannerText, GAME_WIDTH / 2 + 3, 98 + 3);
+      ctx.fillText(this.levelBannerText, this.viewWidth / 2 + 3, 88 + 3);
       ctx.fillStyle = '#ffd43b';
-      ctx.fillText(this.levelBannerText, GAME_WIDTH / 2, 98);
+      ctx.fillText(this.levelBannerText, this.viewWidth / 2, 88);
       ctx.restore();
     }
 

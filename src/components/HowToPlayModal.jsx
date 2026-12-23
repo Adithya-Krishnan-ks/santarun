@@ -26,7 +26,10 @@ export default function HowToPlayModal({ onClose, onStartGame }) {
             <span className="howto-badge badge-green">OBSTACLES &amp; LEVELS</span>
             <ul>
               <li>
-                Jump cleanly over snowy pine trees! Crashing into a pine tree ends your run.
+                Jump over snowy pine trees! From <strong>Level 2+</strong>, watch out for
+                head-height <strong>flying snowballs</strong> — hold <strong>DUCK</strong> (
+                <kbd>↓</kbd>) to slide safely underneath them, or press <kbd>↓</kbd> in
+                mid-air to <strong>fast-drop</strong> back to the ground!
               </li>
               <li>
                 Every <strong>200 points</strong>, you advance a level and Santa runs faster

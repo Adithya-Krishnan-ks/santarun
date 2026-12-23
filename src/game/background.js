@@ -239,38 +239,41 @@ export class ParallaxBackground {
     this.groundOffset = (this.groundOffset + speed * dt) % 64;
   }
 
-  render(ctx, slowdownActive = false) {
+  render(ctx, slowdownActive = false, viewWidth = GAME_WIDTH, topExtra = 0, bottomExtra = 0) {
     ctx.save();
     ctx.imageSmoothingEnabled = false;
 
-    // 1. Festive Winter Sky Gradient (bright cheerful Christmas blue!)
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+    // 1. Festive Winter Sky Gradient (extends seamlessly above in tall portrait viewports!)
+    const skyTop = -topExtra;
+    const skyGrad = ctx.createLinearGradient(0, skyTop, 0, GROUND_Y);
     if (slowdownActive) {
       // Magical frosty-aurora tint during elf slowdown power-up
-      skyGrad.addColorStop(0, '#0f3d7a');
+      skyGrad.addColorStop(0, '#0c2f66');
       skyGrad.addColorStop(0.55, '#1976d2');
       skyGrad.addColorStop(1, '#5cd6c8');
     } else {
-      skyGrad.addColorStop(0, '#10499e');
+      skyGrad.addColorStop(0, '#0c3a85');
       skyGrad.addColorStop(0.55, '#1c74e8');
       skyGrad.addColorStop(1, '#6ec1ff');
     }
     ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, GAME_WIDTH, GROUND_Y);
+    ctx.fillRect(0, skyTop, viewWidth, GROUND_Y - skyTop);
 
-    // 2. Twinkling pixel stars
+    // 2. Twinkling pixel stars (spread across full sky including portrait upper sky!)
     for (let i = 0; i < this.stars.length; i++) {
       const st = this.stars[i];
+      if (st.x > viewWidth) continue;
+      const sy = st.y - (i % 2 === 0 ? topExtra * 0.65 : 0);
       const alpha = 0.45 + 0.55 * Math.sin(this.time * st.speed + st.phase);
       ctx.globalAlpha = alpha;
       ctx.fillStyle = i % 6 === 0 ? '#fff3bf' : '#ffffff';
-      ctx.fillRect(st.x, st.y, st.size, st.size);
+      ctx.fillRect(st.x, Math.round(sy), st.size, st.size);
     }
     ctx.globalAlpha = 1;
 
     // 3. Glowing Pixel Moon in upper-right sky
-    const moonX = 824;
-    const moonY = 58;
+    const moonX = Math.max(viewWidth - 96, 180);
+    const moonY = Math.round(38 - topExtra * 0.55);
     ctx.fillStyle = 'rgba(255, 243, 191, 0.16)';
     ctx.fillRect(moonX - 14, moonY - 14, 60, 60);
     ctx.fillStyle = 'rgba(255, 243, 191, 0.28)';
@@ -298,25 +301,26 @@ export class ParallaxBackground {
     ctx.drawImage(this.nearLayer, nearX, GROUND_Y - 82);
     ctx.drawImage(this.nearLayer, nearX + 960, GROUND_Y - 82);
 
-    // 7. Crisp Pixel Snowy Ground + Sleigh Track Texture
+    // 7. Crisp Pixel Snowy Ground (extends cleanly below in portrait viewports!)
+    const totalGroundH = GAME_HEIGHT - GROUND_Y + bottomExtra + 8;
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, GROUND_Y, GAME_WIDTH, GAME_HEIGHT - GROUND_Y);
+    ctx.fillRect(0, GROUND_Y, viewWidth, totalGroundH);
 
     // Top frosty sky-blue snow lip
     ctx.fillStyle = '#d4eeff';
-    ctx.fillRect(0, GROUND_Y, GAME_WIDTH, 4);
+    ctx.fillRect(0, GROUND_Y, viewWidth, 4);
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, GROUND_Y + 4, GAME_WIDTH, 14);
+    ctx.fillRect(0, GROUND_Y + 4, viewWidth, 14);
 
     // Sub-surface cool snow shading bands
     ctx.fillStyle = '#e7f5ff';
-    ctx.fillRect(0, GROUND_Y + 18, GAME_WIDTH, 18);
+    ctx.fillRect(0, GROUND_Y + 18, viewWidth, 18);
     ctx.fillStyle = '#cfe8fc';
-    ctx.fillRect(0, GROUND_Y + 36, GAME_WIDTH, GAME_HEIGHT - (GROUND_Y + 36));
+    ctx.fillRect(0, GROUND_Y + 36, viewWidth, Math.max(0, totalGroundH - 36));
 
     // Scrolling pixel snowdrifts & tracks
     const gx = -Math.floor(this.groundOffset);
-    for (let x = gx; x < GAME_WIDTH + 64; x += 64) {
+    for (let x = gx; x < viewWidth + 64; x += 64) {
       ctx.fillStyle = '#b9dcf7';
       ctx.fillRect(x + 8, GROUND_Y + 10, 22, 3);
       ctx.fillRect(x + 40, GROUND_Y + 24, 16, 4);

@@ -19,16 +19,23 @@ export default function CharacterCustomizer({
   const [previewJumping, setPreviewJumping] = useState(false);
 
   const previewCanvasRef = useRef(null);
+  const previewFaceRef = useRef(initialFaceCanvas || null);
   const jumpRef = useRef({ active: false, y: 0, vy: 0 });
 
   // Rebuild cropped Santa face whenever crop, image, or pixelStyle changes
+  // Keep latest canvas in a ref so dragging the zoom slider never restarts the RAF loop!
   useEffect(() => {
     if (!sourceImage) return;
     const processed = buildSantaFaceCanvas(sourceImage, crop, { pixelStyle });
+    previewFaceRef.current = processed;
     setPreviewFaceCanvas(processed);
   }, [sourceImage, crop, pixelStyle]);
 
-  // Live animated preview of Santa riding his sleigh pulled by 2 reindeer!
+  useEffect(() => {
+    previewFaceRef.current = previewFaceCanvas;
+  }, [previewFaceCanvas]);
+
+  // Live animated preview of running Santa (runs continuously without restarting on slider drag!)
   useEffect(() => {
     const canvas = previewCanvasRef.current;
     if (!canvas) return;
@@ -112,7 +119,7 @@ export default function CharacterCustomizer({
       drawRunningSanta(ctx, 126, groundY - 102 + j.y, {
         frame,
         isJumping: j.active,
-        customFaceCanvas: previewFaceCanvas,
+        customFaceCanvas: previewFaceRef.current,
         scale: 3.2,
       });
 
@@ -121,7 +128,7 @@ export default function CharacterCustomizer({
 
     rafId = requestAnimationFrame(renderLoop);
     return () => cancelAnimationFrame(rafId);
-  }, [previewFaceCanvas]);
+  }, []);
 
   const handleImageLoaded = (img, detectedCrop, status) => {
     setSourceImage(img);

@@ -44,6 +44,12 @@ body,
   flex-direction: column;
 }
 
+input[type='range'] {
+  touch-action: none;
+  cursor: pointer;
+  min-height: 28px;
+}
+
 canvas {
   image-rendering: pixelated;
   image-rendering: crisp-edges;

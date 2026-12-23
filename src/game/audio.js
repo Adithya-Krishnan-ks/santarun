@@ -18,6 +18,7 @@ class ChristmasAudioEngine {
     this.volume = saved.volume;
 
     this.musicPlaying = false;
+    this.shouldPlayMusic = false;
     this.musicTimer = null;
     this.stepIndex = 0;
     this.tempoBpm = 148;
@@ -132,7 +133,13 @@ class ChristmasAudioEngine {
     this.saveSettings();
     this.applyVolumes();
     if (!this.musicEnabled) {
-      this.stopMusic();
+      this.pauseSequencer();
+    } else if (this.shouldPlayMusic && !this.musicPlaying) {
+      const ctx = this.ensureContext();
+      if (ctx) {
+        this.musicPlaying = true;
+        this.scheduleNextMusicStep();
+      }
     }
   }
 
@@ -198,11 +205,21 @@ class ChristmasAudioEngine {
   }
 
   startMusic() {
+    this.shouldPlayMusic = true;
     if (!this.musicEnabled || this.musicPlaying) return;
     const ctx = this.ensureContext();
     if (!ctx) return;
+    this.applyVolumes();
     this.musicPlaying = true;
     this.scheduleNextMusicStep();
+  }
+
+  pauseSequencer() {
+    this.musicPlaying = false;
+    if (this.musicTimer) {
+      clearTimeout(this.musicTimer);
+      this.musicTimer = null;
+    }
   }
 
   scheduleNextMusicStep() {
@@ -228,11 +245,8 @@ class ChristmasAudioEngine {
   }
 
   stopMusic() {
-    this.musicPlaying = false;
-    if (this.musicTimer) {
-      clearTimeout(this.musicTimer);
-      this.musicTimer = null;
-    }
+    this.shouldPlayMusic = false;
+    this.pauseSequencer();
   }
 
   // ---- GAMEPLAY SOUND EFFECTS ----

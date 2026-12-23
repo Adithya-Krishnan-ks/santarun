@@ -295,47 +295,46 @@ function drawReindeer(ctx, ox, oy, frame, isRudolph, ducking, p = 2) {
   const y = oy + bob;
 
   // Antlers (golden/tan pixel branches)
-  pRect(ctx, ox + 17, y - 6, 1, 4, '#d9a066', p);
-  pRect(ctx, ox + 15, y - 5, 2, 1, '#d9a066', p);
-  pRect(ctx, ox + 18, y - 5, 2, 1, '#f0c28b', p);
-  pRect(ctx, ox + 19, y - 6, 1, 2, '#f0c28b', p);
+  pRect(ctx, ox + 13, y - 5, 1, 4, '#d9a066', p);
+  pRect(ctx, ox + 11, y - 4, 2, 1, '#d9a066', p);
+  pRect(ctx, ox + 14, y - 4, 2, 1, '#f0c28b', p);
+  pRect(ctx, ox + 15, y - 5, 1, 2, '#f0c28b', p);
 
   // Tail
   pRect(ctx, ox + 1, y + 6, 2, 2, '#ffffff', p);
   pRect(ctx, ox + 2, y + 7, 1, 2, '#7a4924', p);
 
-  // Body outline & coat
-  pRect(ctx, ox + 2, y + 5, 14, 7, '#1a1c2c', p);
-  pRect(ctx, ox + 3, y + 6, 12, 5, '#9c5a2b', p);
-  pRect(ctx, ox + 4, y + 6, 10, 2, '#bd743c', p); // back highlight
-  pRect(ctx, ox + 5, y + 10, 8, 1, '#e8c49b', p); // cream belly
+  // Compact body outline & coat
+  pRect(ctx, ox + 2, y + 5, 11, 7, '#1a1c2c', p);
+  pRect(ctx, ox + 3, y + 6, 9, 5, isRudolph ? '#9c5a2b' : '#804720', p);
+  pRect(ctx, ox + 4, y + 6, 7, 2, isRudolph ? '#bd743c' : '#a15e2f', p); // back highlight
+  pRect(ctx, ox + 4, y + 10, 6, 1, '#e8c49b', p); // cream belly
 
   // Neck & Head
-  pRect(ctx, ox + 13, y, 7, 7, '#1a1c2c', p);
-  pRect(ctx, ox + 14, y + 1, 5, 6, '#9c5a2b', p);
-  pRect(ctx, ox + 15, y + 1, 4, 2, '#bd743c', p);
+  pRect(ctx, ox + 10, y, 6, 7, '#1a1c2c', p);
+  pRect(ctx, ox + 11, y + 1, 4, 6, isRudolph ? '#9c5a2b' : '#804720', p);
+  pRect(ctx, ox + 12, y + 1, 3, 2, isRudolph ? '#bd743c' : '#a15e2f', p);
   // Snout
-  pRect(ctx, ox + 19, y + 2, 4, 4, '#1a1c2c', p);
-  pRect(ctx, ox + 19, y + 3, 3, 2, '#c78149', p);
+  pRect(ctx, ox + 15, y + 2, 4, 4, '#1a1c2c', p);
+  pRect(ctx, ox + 15, y + 3, 3, 2, '#c78149', p);
   // Eye
-  pRect(ctx, ox + 17, y + 2, 1, 1, '#1a1c2c', p);
-  pRect(ctx, ox + 17, y + 1, 1, 1, '#ffffff', p);
+  pRect(ctx, ox + 13, y + 2, 1, 1, '#1a1c2c', p);
+  pRect(ctx, ox + 13, y + 1, 1, 1, '#ffffff', p);
   // Nose (Rudolph glows bright festive red!)
   if (isRudolph) {
-    pRect(ctx, ox + 21, y + 2, 3, 3, '#ff2a4b', p);
-    pRect(ctx, ox + 22, y + 2, 1, 1, '#ffd8de', p);
+    pRect(ctx, ox + 17, y + 2, 3, 3, '#ff2a4b', p);
+    pRect(ctx, ox + 18, y + 2, 1, 1, '#ffd8de', p);
   } else {
-    pRect(ctx, ox + 21, y + 3, 2, 2, '#2b1b17', p);
+    pRect(ctx, ox + 17, y + 3, 2, 2, '#2b1b17', p);
   }
 
   // Festive red harness & golden bell
-  pRect(ctx, ox + 13, y + 5, 2, 6, '#e63946', p);
-  pRect(ctx, ox + 12, y + 7, 4, 1, '#e63946', p);
-  pRect(ctx, ox + 14, y + 8, 2, 2, '#ffd43b', p);
+  pRect(ctx, ox + 10, y + 5, 2, 6, '#e63946', p);
+  pRect(ctx, ox + 9, y + 7, 4, 1, '#e63946', p);
+  pRect(ctx, ox + 11, y + 8, 2, 2, '#ffd43b', p);
 
   // Galloping 4-frame legs
   const legPatterns = [
-    // [backL_dx, backL_dy, backR_dx, backR_dy, frontL_dx, frontL_dy, frontR_dx, frontR_dy]
     [-2, 0, 1, 1, 2, 0, -1, 1],
     [-1, 1, 2, 0, 1, 1, 0, 0],
     [1, 0, -2, 1, -1, 0, 2, 1],
@@ -346,17 +345,15 @@ function drawReindeer(ctx, ox, oy, frame, isRudolph, ducking, p = 2) {
     pRect(ctx, lx, ly, 2, 5, darker ? '#6b3b19' : '#9c5a2b', p);
     pRect(ctx, lx, ly + 4, 2, 2, '#1a1c2c', p); // hoof
   };
-  drawLeg(ox + 4 + lp[0], y + 11 + lp[1], true);
-  drawLeg(ox + 6 + lp[2], y + 11 + lp[3], false);
-  drawLeg(ox + 12 + lp[4], y + 11 + lp[5], true);
-  drawLeg(ox + 14 + lp[6], y + 11 + lp[7], false);
+  drawLeg(ox + 3 + lp[0], y + 11 + lp[1], true);
+  drawLeg(ox + 5 + lp[2], y + 11 + lp[3], false);
+  drawLeg(ox + 9 + lp[4], y + 11 + lp[5], true);
+  drawLeg(ox + 11 + lp[6], y + 11 + lp[7], false);
 }
 
 /**
- * Draw Santa in his red sleigh pulled by 2 animated reindeer.
- * Draws directly onto target ctx at (x, y) in logical canvas pixels.
- * When customFaceCanvas is supplied, renders the player's face clearly inside Santa's head
- * (slightly larger than default pixel face, framed by Santa's hat on top and white beard below).
+ * Draw Santa in his compact red sleigh pulled by 2 paired animated reindeer.
+ * Compact horizontal footprint (~58 grid units = 116px at scale 2) ensures crisp, fair jumps over pine trees!
  */
 export function drawSantaSleigh(ctx, x, y, options = {}) {
   const {
@@ -375,99 +372,96 @@ export function drawSantaSleigh(ctx, x, y, options = {}) {
 
   // Subtle tilt when jumping or crashing
   if (crashed) {
-    ctx.translate(36 * p, 24 * p);
+    ctx.translate(28 * p, 22 * p);
     ctx.rotate(-0.14);
-    ctx.translate(-36 * p, -24 * p);
+    ctx.translate(-28 * p, -22 * p);
   } else if (isJumping) {
-    ctx.translate(40 * p, 24 * p);
+    ctx.translate(30 * p, 22 * p);
     ctx.rotate(-0.07);
-    ctx.translate(-40 * p, -24 * p);
+    ctx.translate(-30 * p, -22 * p);
   }
 
   const sleighY = ducking ? 12 : 9;
   const santaY = ducking ? 9 : 2;
   const bounce = isJumping ? 0 : (frame % 2 === 0 ? 0 : 1);
 
-  // ---- REINDEER TEAM (2 galloping reindeer in front) ----
-  // Reins from sleigh to both reindeer
-  const reinStartX = 28;
+  // ---- REINDEER TEAM (2 paired galloping reindeer close in front of sleigh) ----
+  // Reins from sleigh to reindeer pair
+  const reinStartX = 22;
   const reinStartY = sleighY + 8 + bounce;
-  pRect(ctx, reinStartX, reinStartY + 1, 30, 1, '#5c3317', p);
-  pRect(ctx, reinStartX + 16, reinStartY + 2, 32, 1, '#ffd43b', p); // jingle bells line
-  // Back reindeer (Dasher)
-  drawReindeer(ctx, 41, 17 + (ducking ? 2 : 0), (frame + 2) % 4, false, ducking, p);
-  // Lead reindeer (Rudolph with glowing red nose!)
-  drawReindeer(ctx, 59, 16 + (ducking ? 2 : 0), frame, true, ducking, p);
+  pRect(ctx, reinStartX, reinStartY + 1, 20, 1, '#5c3317', p);
+  pRect(ctx, reinStartX + 8, reinStartY + 2, 20, 1, '#ffd43b', p); // jingle bells line
+  // Far paired reindeer (Dasher, slightly offset up/back for depth)
+  drawReindeer(ctx, 29, 14 + (ducking ? 2 : 0), (frame + 2) % 4, false, ducking, p);
+  // Lead paired reindeer (Rudolph with glowing red nose!)
+  drawReindeer(ctx, 37, 16 + (ducking ? 2 : 0), frame, true, ducking, p);
 
   // ---- GIFT SACK IN BACK OF SLEIGH ----
   const sy = sleighY + bounce;
-  pRect(ctx, 3, sy + 2, 12, 11, '#1a1c2c', p);
-  pRect(ctx, 4, sy + 3, 10, 9, '#8c4a27', p);
-  pRect(ctx, 5, sy + 4, 4, 6, '#b06438', p); // sack highlight
+  pRect(ctx, 2, sy + 2, 9, 10, '#1a1c2c', p);
+  pRect(ctx, 3, sy + 3, 7, 8, '#8c4a27', p);
+  pRect(ctx, 4, sy + 4, 3, 5, '#b06438', p); // sack highlight
   // Mini gifts peeking out of sack
-  pRect(ctx, 5, sy - 1, 4, 4, '#24a148', p);
-  pRect(ctx, 6, sy - 1, 1, 4, '#ffd43b', p);
-  pRect(ctx, 9, sy, 4, 3, '#339af0', p);
-  pRect(ctx, 10, sy, 1, 3, '#ffffff', p);
-  pRect(ctx, 7, sy + 1, 4, 3, '#ffd43b', p);
+  pRect(ctx, 3, sy - 1, 4, 4, '#24a148', p);
+  pRect(ctx, 4, sy - 1, 1, 4, '#ffd43b', p);
+  pRect(ctx, 6, sy, 4, 3, '#339af0', p);
+  pRect(ctx, 7, sy, 1, 3, '#ffffff', p);
 
   // ---- SANTA BODY (inside sleigh) ----
   const by = santaY + bounce;
   // Red coat torso
-  pRect(ctx, 14, by + 11, 12, 10, '#1a1c2c', p);
-  pRect(ctx, 15, by + 12, 10, 8, '#e62e3d', p);
-  pRect(ctx, 16, by + 12, 4, 6, '#ff5263', p); // red coat highlight
-  pRect(ctx, 19, by + 12, 2, 8, '#ffffff', p); // white center fur trim
-  pRect(ctx, 15, by + 17, 10, 2, '#1a1c2c', p); // belt
-  pRect(ctx, 19, by + 17, 3, 2, '#ffd43b', p); // gold belt buckle
+  pRect(ctx, 10, by + 11, 11, 10, '#1a1c2c', p);
+  pRect(ctx, 11, by + 12, 9, 8, '#e62e3d', p);
+  pRect(ctx, 12, by + 12, 3, 6, '#ff5263', p); // red coat highlight
+  pRect(ctx, 15, by + 12, 2, 8, '#ffffff', p); // white center fur trim
+  pRect(ctx, 11, by + 17, 9, 2, '#1a1c2c', p); // belt
+  pRect(ctx, 15, by + 17, 3, 2, '#ffd43b', p); // gold belt buckle
   // Extended arm & black mitten holding reins
-  pRect(ctx, 24, by + 14, 5, 3, '#1a1c2c', p);
-  pRect(ctx, 24, by + 15, 4, 2, '#e62e3d', p);
-  pRect(ctx, 27, by + 14, 3, 3, '#1a1c2c', p); // glove
-  pRect(ctx, 27, by + 15, 2, 1, '#3d405b', p);
+  pRect(ctx, 19, by + 14, 5, 3, '#1a1c2c', p);
+  pRect(ctx, 19, by + 15, 4, 2, '#e62e3d', p);
+  pRect(ctx, 22, by + 14, 3, 3, '#1a1c2c', p); // glove
+  pRect(ctx, 22, by + 15, 2, 1, '#3d405b', p);
 
-  // ---- ORNATE RED SLEIGH (foreground shell) ----
+  // ---- COMPACT ORNATE RED SLEIGH (foreground shell) ----
   // Curved gold runners
-  pRect(ctx, 2, sy + 19, 34, 2, '#1a1c2c', p);
-  pRect(ctx, 3, sy + 20, 32, 1, '#ffd43b', p);
-  pRect(ctx, 34, sy + 18, 4, 2, '#ffd43b', p);
-  pRect(ctx, 36, sy + 16, 3, 2, '#ffd43b', p);
-  pRect(ctx, 35, sy + 15, 2, 1, '#fff3bf', p); // curled runner tip
+  pRect(ctx, 1, sy + 19, 26, 2, '#1a1c2c', p);
+  pRect(ctx, 2, sy + 20, 24, 1, '#ffd43b', p);
+  pRect(ctx, 26, sy + 18, 3, 2, '#ffd43b', p);
+  pRect(ctx, 28, sy + 16, 2, 2, '#ffd43b', p);
+  pRect(ctx, 27, sy + 15, 2, 1, '#fff3bf', p); // curled runner tip
   // Runner struts
-  pRect(ctx, 8, sy + 16, 2, 4, '#d99b00', p);
-  pRect(ctx, 26, sy + 16, 2, 4, '#d99b00', p);
+  pRect(ctx, 6, sy + 16, 2, 4, '#d99b00', p);
+  pRect(ctx, 20, sy + 16, 2, 4, '#d99b00', p);
 
   // Sleigh main hull
-  pRect(ctx, 1, sy + 8, 33, 9, '#1a1c2c', p);
-  pRect(ctx, 2, sy + 9, 31, 7, '#d62839', p);
-  pRect(ctx, 3, sy + 10, 29, 3, '#f03e4d', p);
-  // Curved back backrest
-  pRect(ctx, 0, sy + 4, 5, 6, '#1a1c2c', p);
-  pRect(ctx, 1, sy + 5, 3, 5, '#d62839', p);
+  pRect(ctx, 1, sy + 8, 25, 9, '#1a1c2c', p);
+  pRect(ctx, 2, sy + 9, 23, 7, '#d62839', p);
+  pRect(ctx, 3, sy + 10, 21, 3, '#f03e4d', p);
+  // Curved backrest
+  pRect(ctx, 0, sy + 4, 4, 6, '#1a1c2c', p);
+  pRect(ctx, 1, sy + 5, 2, 5, '#d62839', p);
   // Curved front dashboard
-  pRect(ctx, 30, sy + 5, 6, 9, '#1a1c2c', p);
-  pRect(ctx, 31, sy + 6, 4, 8, '#d62839', p);
+  pRect(ctx, 23, sy + 5, 5, 9, '#1a1c2c', p);
+  pRect(ctx, 24, sy + 6, 3, 8, '#d62839', p);
   // Golden decorative trim along sleigh
-  pRect(ctx, 1, sy + 8, 34, 1, '#ffd43b', p);
-  pRect(ctx, 3, sy + 15, 29, 1, '#ffd43b', p);
-  pRect(ctx, 10, sy + 11, 14, 2, '#ffd43b', p); // gold swirl emblem
-  pRect(ctx, 12, sy + 12, 10, 1, '#fff3bf', p);
+  pRect(ctx, 1, sy + 8, 26, 1, '#ffd43b', p);
+  pRect(ctx, 2, sy + 15, 23, 1, '#ffd43b', p);
+  pRect(ctx, 8, sy + 11, 11, 2, '#ffd43b', p); // gold swirl emblem
+  pRect(ctx, 10, sy + 12, 7, 1, '#fff3bf', p);
 
   // ---- SANTA HEAD: ORIGINAL PIXEL ART OR PERSONALISED FACE ----
   if (customFaceCanvas) {
-    // Slightly larger head region so player's face is super clear & recognizable!
-    const faceSize = 13 * p; // 26x26 logical pixels!
-    const faceX = Math.round(14 * p);
+    // Slightly larger head region so player's face stays super clear & recognizable!
+    const faceSize = 13 * p; // 26x26 logical pixels
+    const faceX = Math.round(10 * p);
     const faceY = Math.round((by - 1) * p);
 
-    // Subtle dark pixel outline around custom face
     ctx.save();
     ctx.beginPath();
     ctx.arc(faceX + faceSize / 2, faceY + faceSize / 2, faceSize / 2 + 2, 0, Math.PI * 2);
     ctx.fillStyle = '#1a1c2c';
     ctx.fill();
 
-    // Clip to clean circular/oval head aperture
     ctx.beginPath();
     ctx.arc(faceX + faceSize / 2, faceY + faceSize / 2, faceSize / 2, 0, Math.PI * 2);
     ctx.closePath();
@@ -476,56 +470,51 @@ export function drawSantaSleigh(ctx, x, y, options = {}) {
     ctx.drawImage(customFaceCanvas, faceX, faceY, faceSize, faceSize);
     ctx.restore();
 
-    // Fluffy white Santa beard cradling the chin/lower cheeks (does not cover eyes/nose/mouth!)
-    pRect(ctx, 15, by + 10, 10, 4, '#1a1c2c', p);
-    pRect(ctx, 16, by + 10, 8, 3, '#ffffff', p);
-    pRect(ctx, 17, by + 12, 6, 2, '#e8f1ff', p);
-    pRect(ctx, 18, by + 13, 4, 2, '#ffffff', p);
+    // Fluffy white Santa beard cradling the chin/lower cheeks
+    pRect(ctx, 11, by + 10, 10, 4, '#1a1c2c', p);
+    pRect(ctx, 12, by + 10, 8, 3, '#ffffff', p);
+    pRect(ctx, 13, by + 12, 6, 2, '#e8f1ff', p);
+    pRect(ctx, 14, by + 13, 4, 2, '#ffffff', p);
 
-    // Classic pixel-art Santa hat perched snugly right above forehead!
-    // White fur brim
-    pRect(ctx, 13, by - 3, 14, 3, '#1a1c2c', p);
-    pRect(ctx, 14, by - 2, 12, 2, '#ffffff', p);
-    pRect(ctx, 15, by - 1, 10, 1, '#e3eeff', p);
-    // Red conical hat body trailing back
-    pRect(ctx, 13, by - 7, 12, 4, '#1a1c2c', p);
-    pRect(ctx, 14, by - 6, 10, 3, '#e62e3d', p);
-    pRect(ctx, 16, by - 6, 5, 1, '#ff6b78', p);
-    pRect(ctx, 11, by - 6, 4, 3, '#e62e3d', p);
-    // Fluffy white pom-pom
-    pRect(ctx, 9, by - 5, 3, 3, '#1a1c2c', p);
-    pRect(ctx, 9, by - 4, 2, 2, '#ffffff', p);
+    // Classic pixel-art Santa hat perched snugly above forehead
+    pRect(ctx, 9, by - 3, 14, 3, '#1a1c2c', p);
+    pRect(ctx, 10, by - 2, 12, 2, '#ffffff', p);
+    pRect(ctx, 11, by - 1, 10, 1, '#e3eeff', p);
+    pRect(ctx, 9, by - 7, 12, 4, '#1a1c2c', p);
+    pRect(ctx, 10, by - 6, 10, 3, '#e62e3d', p);
+    pRect(ctx, 12, by - 6, 5, 1, '#ff6b78', p);
+    pRect(ctx, 7, by - 6, 4, 3, '#e62e3d', p);
+    pRect(ctx, 5, by - 5, 3, 3, '#1a1c2c', p);
+    pRect(ctx, 5, by - 4, 2, 2, '#ffffff', p);
   } else {
     // Original 16-bit Pixel Santa Head
-    // Beard base
-    pRect(ctx, 15, by + 7, 11, 7, '#1a1c2c', p);
-    pRect(ctx, 16, by + 8, 9, 5, '#ffffff', p);
-    pRect(ctx, 17, by + 12, 7, 2, '#e3eeff', p);
-    pRect(ctx, 18, by + 13, 5, 1, '#ffffff', p);
+    pRect(ctx, 11, by + 7, 11, 7, '#1a1c2c', p);
+    pRect(ctx, 12, by + 8, 9, 5, '#ffffff', p);
+    pRect(ctx, 13, by + 12, 7, 2, '#e3eeff', p);
+    pRect(ctx, 14, by + 13, 5, 1, '#ffffff', p);
 
     // Face skin
-    pRect(ctx, 16, by + 3, 9, 6, '#1a1c2c', p);
-    pRect(ctx, 17, by + 4, 7, 4, '#ffd3b6', p);
+    pRect(ctx, 12, by + 3, 9, 6, '#1a1c2c', p);
+    pRect(ctx, 13, by + 4, 7, 4, '#ffd3b6', p);
     // Rosy cheek & nose
-    pRect(ctx, 21, by + 6, 2, 2, '#ff758f', p);
-    pRect(ctx, 23, by + 5, 2, 2, '#ff4d6d', p); // Santa nose
+    pRect(ctx, 17, by + 6, 2, 2, '#ff758f', p);
+    pRect(ctx, 19, by + 5, 2, 2, '#ff4d6d', p);
     // Twinkling eye
-    pRect(ctx, 21, by + 4, 1, 2, '#1a1c2c', p);
-    pRect(ctx, 21, by + 4, 1, 1, '#ffffff', p);
-    // Mustache
-    pRect(ctx, 18, by + 7, 7, 2, '#ffffff', p);
-    pRect(ctx, 20, by + 9, 3, 1, '#d62839', p); // jolly smile
+    pRect(ctx, 17, by + 4, 1, 2, '#1a1c2c', p);
+    pRect(ctx, 17, by + 4, 1, 1, '#ffffff', p);
+    // Mustache & jolly smile
+    pRect(ctx, 14, by + 7, 7, 2, '#ffffff', p);
+    pRect(ctx, 16, by + 9, 3, 1, '#d62839', p);
 
     // Santa Hat
-    pRect(ctx, 15, by + 1, 11, 3, '#1a1c2c', p);
-    pRect(ctx, 16, by + 2, 9, 2, '#ffffff', p); // fur band
-    pRect(ctx, 15, by - 3, 9, 4, '#1a1c2c', p);
-    pRect(ctx, 16, by - 2, 7, 3, '#e62e3d', p);
-    pRect(ctx, 18, by - 2, 4, 1, '#ff6b78', p);
-    pRect(ctx, 12, by - 2, 4, 3, '#e62e3d', p);
-    // Pom-pom
-    pRect(ctx, 10, by - 1, 3, 3, '#1a1c2c', p);
-    pRect(ctx, 10, by, 2, 2, '#ffffff', p);
+    pRect(ctx, 11, by + 1, 11, 3, '#1a1c2c', p);
+    pRect(ctx, 12, by + 2, 9, 2, '#ffffff', p);
+    pRect(ctx, 11, by - 3, 9, 4, '#1a1c2c', p);
+    pRect(ctx, 12, by - 2, 7, 3, '#e62e3d', p);
+    pRect(ctx, 14, by - 2, 4, 1, '#ff6b78', p);
+    pRect(ctx, 8, by - 2, 4, 3, '#e62e3d', p);
+    pRect(ctx, 6, by - 1, 3, 3, '#1a1c2c', p);
+    pRect(ctx, 6, by, 2, 2, '#ffffff', p);
   }
 
   ctx.restore();

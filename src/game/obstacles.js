@@ -37,8 +37,8 @@ export class ObstacleManager {
     });
 
     // Compute fair next spawn interval based on current speed:
-    // Guarantees player finishes jump (~0.71s) + comfortable reaction buffer!
-    const jumpAirTime = 0.72;
+    // Guarantees player finishes jump (~0.79s) + comfortable reaction buffer!
+    const jumpAirTime = 0.8;
     const reactionBuffer = Math.max(0.42, 0.85 - (level - 1) * 0.05);
     const minInterval = jumpAirTime + reactionBuffer;
     const maxInterval = minInterval + Math.max(0.65, 1.25 - (level - 1) * 0.06);

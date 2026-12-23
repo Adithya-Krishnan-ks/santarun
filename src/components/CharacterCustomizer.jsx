@@ -108,8 +108,8 @@ export default function CharacterCustomizer({
         ctx.fillRect(gx + 8, groundY + 14, 18, 3);
       }
 
-      // Animated Santa + Sleigh + 2 Reindeer (larger scale so face is crystal clear!)
-      drawSantaSleigh(ctx, 56, groundY - 84 + j.y, {
+      // Animated Santa + compact sleigh + paired reindeer centered cleanly in preview!
+      drawSantaSleigh(ctx, 96, groundY - 82 + j.y, {
         frame,
         isJumping: j.active,
         customFaceCanvas: previewFaceCanvas,

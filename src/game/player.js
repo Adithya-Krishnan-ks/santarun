@@ -103,15 +103,16 @@ export class Player {
   }
 
   /**
-   * Forgiving hitbox inset from sprite edges for pine tree obstacle collisions.
+   * Compact, fair hitbox inset from rear sleigh tail and front reindeer snout/antlers
+   * so jumping cleanly over pine trees feels crisp and never unfairly clips the back runner.
    */
   getObstacleHitbox() {
     const duckOffset = this.isDucking && this.isGrounded ? PLAYER_HEIGHT - PLAYER_DUCK_HEIGHT : 0;
     return {
-      x: this.x + 18,
-      y: this.y + 16 + duckOffset,
-      width: this.width - 34,
-      height: this.height - 20 - duckOffset,
+      x: this.x + 20,
+      y: this.y + 18 + duckOffset,
+      width: this.width - 42,
+      height: this.height - 24 - duckOffset,
     };
   }
 
@@ -121,19 +122,19 @@ export class Player {
   getCollectHitbox() {
     const duckOffset = this.isDucking && this.isGrounded ? 10 : 0;
     return {
-      x: this.x + 6,
+      x: this.x + 4,
       y: this.y + 4 + duckOffset,
-      width: this.width - 10,
+      width: this.width - 8,
       height: this.height - 4 - duckOffset,
     };
   }
 
   render(ctx) {
-    // Ground contact shadow beneath sleigh & reindeer
+    // Ground contact shadow beneath compact sleigh & reindeer pair
     const heightAboveGround = Math.max(0, GROUND_Y - PLAYER_HEIGHT - this.y);
     const shadowScale = Math.max(0.45, 1 - heightAboveGround / 260);
-    const shadowW = Math.round(138 * shadowScale);
-    const shadowX = Math.round(this.x + 12 + (138 - shadowW) / 2);
+    const shadowW = Math.round(98 * shadowScale);
+    const shadowX = Math.round(this.x + 8 + (98 - shadowW) / 2);
 
     ctx.save();
     ctx.fillStyle = 'rgba(20, 62, 128, 0.22)';

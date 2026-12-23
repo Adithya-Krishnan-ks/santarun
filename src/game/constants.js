@@ -3,15 +3,15 @@ export const GAME_HEIGHT = 450;
 export const GROUND_Y = 382;
 
 export const PLAYER_X = 96;
-export const PLAYER_WIDTH = 164;
-export const PLAYER_HEIGHT = 68;
-export const PLAYER_DUCK_HEIGHT = 50;
+export const PLAYER_WIDTH = 116;
+export const PLAYER_HEIGHT = 66;
+export const PLAYER_DUCK_HEIGHT = 48;
 
-export const GRAVITY = 2150;
+export const GRAVITY = 2050;
 export const FAST_FALL_GRAVITY = 4200;
-export const JUMP_VELOCITY = -760;
-export const COYOTE_TIME = 0.065;
-export const JUMP_BUFFER_TIME = 0.095;
+export const JUMP_VELOCITY = -805;
+export const COYOTE_TIME = 0.075;
+export const JUMP_BUFFER_TIME = 0.105;
 
 export const BASE_SPEED = 275; // px/sec at Level 1
 export const POINTS_PER_LEVEL = 200;

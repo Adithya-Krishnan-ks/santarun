@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import FaceUploader from './FaceUploader';
 import { buildSantaFaceCanvas, detectFaceCrop } from '../game/faceProcessor';
-import { drawSantaSleigh } from '../game/sprites';
+import { drawRunningSanta } from '../game/sprites';
 import { audioEngine } from '../game/audio';
 
 export default function CharacterCustomizer({
@@ -108,12 +108,12 @@ export default function CharacterCustomizer({
         ctx.fillRect(gx + 8, groundY + 14, 18, 3);
       }
 
-      // Animated Santa + compact sleigh + paired reindeer centered cleanly in preview!
-      drawSantaSleigh(ctx, 96, groundY - 82 + j.y, {
+      // Animated running Santa Claus with his sack of gifts centered cleanly in preview!
+      drawRunningSanta(ctx, 126, groundY - 102 + j.y, {
         frame,
         isJumping: j.active,
         customFaceCanvas: previewFaceCanvas,
-        scale: 2.5,
+        scale: 3.2,
       });
 
       rafId = requestAnimationFrame(renderLoop);
@@ -139,7 +139,7 @@ export default function CharacterCustomizer({
 
   const handlePreviewJump = () => {
     audioEngine.playJump();
-    jumpRef.current = { active: true, y: 0, vy: -420 };
+    jumpRef.current = { active: true, y: 0, vy: -310 };
     setPreviewJumping(true);
   };
 
@@ -230,8 +230,8 @@ export default function CharacterCustomizer({
             </div>
 
             <div className="customizer-tip">
-              Santa&apos;s red hat, fluffy beard, sleigh and reindeer stay intact while your
-              face rides right inside the game!
+              Santa&apos;s red hat, fluffy beard, suit and sack of gifts stay intact while
+              your face runs right inside the game!
             </div>
           </div>
         </div>

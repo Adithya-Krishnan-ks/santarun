@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { drawRunningSantaHero, drawSantaSleigh, getGiftSprites } from '../game/sprites';
+import { drawRunningSantaHero, getGiftSprites } from '../game/sprites';
 import { audioEngine } from '../game/audio';
 
 export default function MainMenu({
@@ -67,7 +67,6 @@ export default function MainMenu({
     let time = 0;
     let santaFrame = 0;
     let santaFrameTimer = 0;
-    let sleighX = -260;
 
     const render = (ts) => {
       const dt = Math.min(0.05, (ts - lastTs) / 1000);
@@ -80,12 +79,6 @@ export default function MainMenu({
         santaFrame = (santaFrame + 1) % 4;
       }
 
-      // Flying background Santa sleigh & reindeer gliding across the starry snowy sky
-      sleighX += (reducedMotion ? 28 : 66) * dt;
-      if (sleighX > W + 140) {
-        sleighX = -260;
-      }
-
       ctx.imageSmoothingEnabled = false;
 
       // 1. Vibrant festive blue sky (faithful to user's attached start screen!)
@@ -96,7 +89,7 @@ export default function MainMenu({
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, W, H);
 
-      // Soft twinkling sky stars & distant moon
+      // Soft twinkling sky stars
       for (let i = 0; i < 24; i++) {
         const sx = (i * 89 + 40) % W;
         const sy = 22 + ((i * 47) % 190);
@@ -116,19 +109,7 @@ export default function MainMenu({
         }
       }
 
-      // 2. Animated Santa & Reindeer Sleigh soaring softly across mid-upper sky
-      const sleighY = 212 + Math.sin(time * 2.1) * 8;
-      ctx.save();
-      ctx.globalAlpha = 0.92;
-      drawSantaSleigh(ctx, sleighX, sleighY, {
-        frame: santaFrame,
-        isJumping: true,
-        customFaceCanvas,
-        scale: 1.45,
-      });
-      ctx.restore();
-
-      // 3. Back layer falling snow
+      // 2. Back layer falling snow
       for (let i = 0; i < snowflakes.length; i++) {
         const s = snowflakes[i];
         s.phase += dt * 1.9;

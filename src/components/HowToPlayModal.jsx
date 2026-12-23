@@ -29,8 +29,8 @@ export default function HowToPlayModal({ onClose, onStartGame }) {
                 Jump cleanly over snowy pine trees! Crashing into a pine tree ends your run.
               </li>
               <li>
-                Every <strong>200 points</strong>, you advance a level and Santa&apos;s sleigh
-                speeds up smoothly up to a fair max cap.
+                Every <strong>200 points</strong>, you advance a level and Santa runs faster
+                up to a fair max cap.
               </li>
             </ul>
           </div>

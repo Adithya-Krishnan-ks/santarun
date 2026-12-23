@@ -10,7 +10,7 @@ import {
   COYOTE_TIME,
   JUMP_BUFFER_TIME,
 } from './constants';
-import { drawSantaSleigh } from './sprites';
+import { drawRunningSanta } from './sprites';
 
 export class Player {
   constructor() {
@@ -103,16 +103,16 @@ export class Player {
   }
 
   /**
-   * Compact, fair hitbox inset from rear sleigh tail and front reindeer snout/antlers
-   * so jumping cleanly over pine trees feels crisp and never unfairly clips the back runner.
+   * Compact, responsive Chrome-Dino style hitbox centered on Santa's body
+   * (excluding outer gift sack corner and hat pom-pom).
    */
   getObstacleHitbox() {
     const duckOffset = this.isDucking && this.isGrounded ? PLAYER_HEIGHT - PLAYER_DUCK_HEIGHT : 0;
     return {
-      x: this.x + 20,
-      y: this.y + 18 + duckOffset,
-      width: this.width - 42,
-      height: this.height - 24 - duckOffset,
+      x: this.x + 12,
+      y: this.y + 12 + duckOffset,
+      width: this.width - 22,
+      height: this.height - 16 - duckOffset,
     };
   }
 
@@ -122,27 +122,27 @@ export class Player {
   getCollectHitbox() {
     const duckOffset = this.isDucking && this.isGrounded ? 10 : 0;
     return {
-      x: this.x + 4,
-      y: this.y + 4 + duckOffset,
-      width: this.width - 8,
-      height: this.height - 4 - duckOffset,
+      x: this.x + 2,
+      y: this.y + 2 + duckOffset,
+      width: this.width - 4,
+      height: this.height - 2 - duckOffset,
     };
   }
 
   render(ctx) {
-    // Ground contact shadow beneath compact sleigh & reindeer pair
+    // Ground contact shadow beneath Santa's boots
     const heightAboveGround = Math.max(0, GROUND_Y - PLAYER_HEIGHT - this.y);
-    const shadowScale = Math.max(0.45, 1 - heightAboveGround / 260);
-    const shadowW = Math.round(98 * shadowScale);
-    const shadowX = Math.round(this.x + 8 + (98 - shadowW) / 2);
+    const shadowScale = Math.max(0.42, 1 - heightAboveGround / 250);
+    const shadowW = Math.round(44 * shadowScale);
+    const shadowX = Math.round(this.x + 6 + (44 - shadowW) / 2);
 
     ctx.save();
-    ctx.fillStyle = 'rgba(20, 62, 128, 0.22)';
-    ctx.fillRect(shadowX, GROUND_Y + 2, shadowW, 6);
+    ctx.fillStyle = 'rgba(20, 62, 128, 0.24)';
+    ctx.fillRect(shadowX, GROUND_Y + 2, shadowW, 5);
     ctx.restore();
 
-    // Render Santa + Sleigh + 2 Animated Reindeer (with custom face if set!)
-    drawSantaSleigh(ctx, this.x, this.y, {
+    // Render running Santa Claus with his sack of gifts (with custom face if set!)
+    drawRunningSanta(ctx, this.x, this.y, {
       frame: this.animFrame,
       ducking: this.isDucking && this.isGrounded,
       isJumping: !this.isGrounded,

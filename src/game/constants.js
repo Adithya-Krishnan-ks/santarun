@@ -3,13 +3,13 @@ export const GAME_HEIGHT = 450;
 export const GROUND_Y = 382;
 
 export const PLAYER_X = 96;
-export const PLAYER_WIDTH = 116;
+export const PLAYER_WIDTH = 56;
 export const PLAYER_HEIGHT = 66;
-export const PLAYER_DUCK_HEIGHT = 48;
+export const PLAYER_DUCK_HEIGHT = 44;
 
-export const GRAVITY = 2050;
-export const FAST_FALL_GRAVITY = 4200;
-export const JUMP_VELOCITY = -805;
+export const GRAVITY = 2150;
+export const FAST_FALL_GRAVITY = 4300;
+export const JUMP_VELOCITY = -785;
 export const COYOTE_TIME = 0.075;
 export const JUMP_BUFFER_TIME = 0.105;
 

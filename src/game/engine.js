@@ -159,7 +159,7 @@ export class GameEngine {
       this.levelBannerText = `LEVEL ${this.difficulty.level}!`;
       this.levelBannerTimer = 2.0;
       this.particles.spawnFloatingText(
-        this.player.x + 90,
+        this.player.x + 36,
         this.player.y - 14,
         `LEVEL ${this.difficulty.level}!`,
         '#ffd43b',
@@ -182,7 +182,7 @@ export class GameEngine {
     }
 
     if (this.player.isGrounded) {
-      this.particles.emitSleighSnowSpray(this.player.x + 16, GROUND_Y - 2, speed);
+      this.particles.emitSleighSnowSpray(this.player.x + 12, GROUND_Y - 2, speed);
     }
 
     this.obstacles.update(dt, speed, this.difficulty.level);
